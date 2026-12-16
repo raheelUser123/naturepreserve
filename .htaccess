@@ -1,0 +1,60 @@
+# Nature's Preserve Landscaping — Apache config (shared hosting / cPanel)
+Options -Indexes -MultiViews
+AddType application/manifest+json .webmanifest
+ErrorDocument 404 /404.php
+
+# --- compression ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/json application/javascript application/xml image/svg+xml
+</IfModule>
+
+# --- caching ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 30 days"
+  ExpiresByType application/javascript "access plus 30 days"
+  ExpiresByType image/webp "access plus 60 days"
+  ExpiresByType image/jpeg "access plus 60 days"
+  ExpiresByType image/png "access plus 60 days"
+  ExpiresByType image/svg+xml "access plus 60 days"
+  ExpiresByType font/woff2 "access plus 180 days"
+</IfModule>
+
+# --- security headers ---
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# --- keep config/backup files private ---
+<FilesMatch "\.(htaccess|htpasswd|log|sh|sql|ini)$">
+  Require all denied
+</FilesMatch>
+
+# Existing host HTTPS upgrade stays in place.
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:\.git|vendor)(?:/|$) - [F,L,NC]
+# Explicit browser requests only. Never redirect DirectoryIndex or internal rewrites.
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+index(?:\.(?:php|html))?/?[?\s] [NC]
+RewriteRule ^index(?:\.(?:php|html))?/?$ / [R=301,L,NC]
+
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+[a-z]+\.(php|html)/?[?\s] [NC]
+RewriteRule ^(about|services|gallery|contact|quote|privacy)\.(php|html)/?$ /$1 [R=301,L]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^(about|services|gallery|contact|quote|privacy)/$ /$1 [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^www\.naturespreservelandscaping\.com(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^ https://naturespreservelandscaping.com%{REQUEST_URI} [R=301,L]
+
+RewriteRule ^(about|services|gallery|contact|quote|privacy|form-handler)$ $1.php [END]
+</IfModule>
+<FilesMatch "^(DEPLOY-README\.txt|composer\.(json|lock))$">
+Require all denied
+</FilesMatch>

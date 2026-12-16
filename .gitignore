@@ -1,0 +1,13 @@
+/.vscode/
+/vendor/
+/uploads/*
+!/uploads/.htaccess
+/submissions/*
+!/submissions/.htaccess
+.env*
+*.log
+*.zip
+*.tar
+np-smtp-password.txt
+*.pem
+*.key
