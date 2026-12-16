@@ -61,15 +61,12 @@ try {
     if (!empty($fields['email'])) {
         $mail->addReplyTo($fields['email']);
     }
-    $mail->Subject = 'Website request: ' . $type;
-    $body = "New website request: $type\nReference: $id\n";
-    foreach ($fields as $key => $value) {
-        $body .= ucwords(str_replace('_', ' ', $key)) . ": $value\n";
-    }
-    if ($files) {
-        $body .= 'Private photos in uploads/: ' . implode(', ', $files) . "\n";
-    }
-    $mail->Body = $body;
+    require __DIR__ . '/includes/lead-email.php';
+    $notification = leadEmail($record);
+    $mail->Subject = $notification['subject'];
+    $mail->isHTML(true);
+    $mail->Body = $notification['html'];
+    $mail->AltBody = $notification['text'];
     $stage = 'SMTP delivery';
     $mail->send();
 } catch (Throwable $error) {
