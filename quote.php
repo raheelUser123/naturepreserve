@@ -19,7 +19,7 @@ require __DIR__ . '/includes/seo.php';
 </head>
 <body>
 <?php require __DIR__ . '/includes/gtm-body.php'; ?>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">Skip to contentS</a>
 
 <div class="utility-bar">
   <div class="container">
